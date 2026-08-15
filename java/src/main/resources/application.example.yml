@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: multi-agent-ecommerce
+  ai:
+    openai:
+      api-key: ${ECOM_LLM_API_KEY}
+      base-url: ${ECOM_LLM_BASE_URL}
+      chat:
+        options:
+          model: ${ECOM_LLM_MODEL}
+          temperature: 0.7
+  datasource:
+    url: jdbc:h2:mem:ecommerce
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+server:
+  port: 8080
