@@ -6,6 +6,7 @@
 target/
 *.class
 *.jar
+java/src/main/resources/application.yml
 
 # Database
 *.db

@@ -8,7 +8,7 @@
 - `ECOM_LLM_BASE_URL`
 - `ECOM_LLM_MODEL`
 
-`LLMConfig` 提供 Spring AI `ChatClient.Builder`，领域 Agent 通过构造器注入并创建客户端。
+Spring AI Starter 自动配置 `ChatClient.Builder`，领域 Agent 通过构造器注入并创建客户端。项目不重复声明同类型 Bean，避免配置 Bean 自引用。
 
 ## 2. `BaseAgent`：统一执行语义
 
