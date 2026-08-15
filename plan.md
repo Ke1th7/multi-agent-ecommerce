@@ -1,311 +1,83 @@
 ---
-name: 多Agent电商推荐系统
-overview: 构建一个面向面试的企业级多Agent电商推荐与营销系统项目，包含Java/Go/Python三语言实现、配套八股文、简历模板和面试STAR法指南，从零到面试全流程覆盖。
+name: Java 多 Agent 电商推荐系统
+overview: 使用 Java 17、Spring Boot 和 Spring AI 构建面向面试与工程实践的多 Agent 电商推荐系统。
 todos:
-  - id: phase1-python-core
-    content: "Phase 1: Python核心骨架 - LangGraph + Supervisor + 4 Agent + MiniMax M2.7接入"
+  - id: java-core
+    content: "Java 核心骨架：Spring Boot、Supervisor、4 个 Agent 与模型接入"
     status: completed
-  - id: phase2-feature-storage
-    content: "Phase 2: 实时特征工程(Redis) + 向量检索(Milvus) + 业务数据(MySQL/SQLite)"
+  - id: orchestration
+    content: "CompletableFuture 两阶段并行编排、结果聚合与降级"
     status: completed
-  - id: phase3-ab-testing
-    content: "Phase 3: A/B测试引擎 + MAB动态调优 + 监控面板"
+  - id: ab-testing
+    content: "稳定流量分桶与推荐策略实验"
     status: completed
-  - id: phase4-java
-    content: "Phase 4: Java版实现 - Spring AI Alibaba + Spring Boot 3"
-    status: completed
-  - id: phase5-go
-    content: "Phase 5: Go版实现 - LangChainGo + goroutine并行编排"
-    status: completed
-  - id: phase6-docs
-    content: "Phase 6: 面试全套文档 - 八股文/简历模板/STAR法/代码讲解"
-    status: completed
-  - id: phase7-github
-    content: "Phase 7: GitHub发布 - README/CI/CD/Docker一键部署"
-    status: completed
+  - id: java-tests
+    content: "补齐 Java 单元测试、接口测试与异常路径测试"
+    status: pending
+  - id: production-hardening
+    content: "落实超时、透明降级、合规审计与可观测性"
+    status: pending
 isProject: false
 ---
 
-# 多Agent电商推荐与营销系统 — 从零到面试全攻略
+# Java 多 Agent 电商推荐系统计划
 
-## 一、调研结论：企业级多Agent项目参考
+## 1. 目标
 
-### 1.1 GitHub 顶级参考项目
+构建一套 Java 单语言实现的多 Agent 推荐服务，覆盖用户画像、商品召回与重排、库存决策、营销文案生成、实验分桶和结果聚合。项目既用于演示 Spring AI 的工程集成，也用于讨论并行编排、稳定性和推荐系统设计。
 
-- **NVIDIA Retail Agentic Commerce** (`NVIDIA-AI-Blueprints/Retail-Agentic-Commerce`)
-  - 企业级参考实现，含4个专业Agent（促销/推荐/搜索/售后）
-  - 技术栈：Python + Milvus向量库 + ACP/UCP协议
-  - 亮点：ARAG（Agent-RAG）推荐管线、语义搜索、多语言售后
+## 2. 当前技术方案
 
-- **Spring AI Alibaba Multi-Agent Demo** (`spring-ai-alibaba/spring-ai-alibaba-multi-agent-demo`)
-  - Java企业级，Supervisor + 3子Agent（咨询/订单/反馈）
-  - 技术栈：Spring AI Alibaba + MySQL + Redis + Nacos + MCP协议
-  - 亮点：将Multi-Agent开发从5天压缩到5小时
+- Java 17
+- Spring Boot 3.4
+- Spring AI OpenAI Starter
+- `CompletableFuture` 异步任务
+- Maven 构建
+- H2 默认数据源
+- Redis、Milvus、MySQL 作为后续可接入的基础设施
 
-- **京东商家智能助手**（非开源，但有技术博客）
-  - Master Agent + Sub Agents协同，ReAct范式
-  - 支持2000+店铺，日均3000+对话，人工介入率降低70%
+## 3. 核心模块
 
-- **DualAgent-Rec** (`GuilinDev/Dual-Agent-Recommendation`)
-  - 双Agent推荐（Exploitation + Exploration），Qwen2.5-14B
-  - 处理类目公平、卖家覆盖、新品曝光等多目标约束
+| 模块 | 位置 | 职责 |
+| --- | --- | --- |
+| Agent 基类 | `java/src/main/java/com/ecommerce/agent/BaseAgent.java` | 重试、退避、异步执行、降级与错误率 |
+| 用户画像 | `agent/UserProfileAgent.java` | 生成画像、偏好和用户分群 |
+| 商品推荐 | `agent/ProductRecAgent.java` | 演示数据召回、LLM 重排和兜底排序 |
+| 库存决策 | `agent/InventoryAgent.java` | 校验可售库存并返回可用商品 ID |
+| 营销文案 | `agent/MarketingCopyAgent.java` | 模板选择、批量生成和敏感词替换 |
+| Supervisor | `orchestrator/SupervisorOrchestrator.java` | 两阶段并行、库存过滤、文案调用与聚合 |
+| A/B 服务 | `service/ABTestService.java` | 基于用户和实验 ID 的稳定哈希分桶 |
+| HTTP API | `config/RecommendationController.java` | 推荐、实验信息和健康检查接口 |
 
-### 1.2 三大框架对比
+## 4. 执行阶段
 
-- **LangGraph（Python，生产首选）**：状态机图架构，原生持久化，human-in-the-loop，适合复杂编排
-- **Spring AI Alibaba（Java，企业首选）**：Tool Calling + Handoffs两种模式，Spring生态无缝集成
-- **go-deepagent / LangChainGo（Go，高并发首选）**：递归多Agent层级，typed state，原生并发
+1. 第一阶段并行执行用户画像和商品召回。
+2. 第二阶段并行执行商品重排和库存检查。
+3. 聚合排序与库存结果，得到最终商品列表。
+4. 为最终商品批量生成营销文案。
+5. 返回实验分组、Agent 明细和总耗时。
 
-### 1.3 行业趋势
+## 5. 后续工作
 
-- 2026年AI Agent工程师岗位需求增长380%，应届生年薪突破45万
-- Token成本较2023年下降10x，5-Agent管线每次运行 <$0.10
-- 企业招聘重点：不只"会用"框架，更要"懂原理" + 工程化能力（部署/监控/性能）
+### P0：正确性
 
----
+- 校验 `userId`、`numItems` 和 `context`。
+- 让 A/B 分组真正控制规则排序或 LLM 重排。
+- 对价格和库存约束执行代码层过滤。
+- 增加正常、降级和失败三种顶层状态。
 
-## 二、项目架构设计
+### P1：稳定性与性能
 
-### 2.1 系统总览
+- 为每个 Agent 落实可取消的真实超时，而不只保存超时配置值。
+- 将公共线程池替换为受控执行器，并明确队列、隔离和关闭策略。
+- 记录模型耗时、Token、重试和降级指标。
+- 为模型输出增加结构化校验和模板兜底。
 
-```mermaid
-graph TB
-    User[用户请求] --> Supervisor[Supervisor协调Agent]
-    Supervisor --> |并行分发| UserProfile[用户画像Agent]
-    Supervisor --> |并行分发| ProductRec[商品推荐Agent]
-    Supervisor --> |并行分发| MarketCopy[营销文案Agent]
-    Supervisor --> |并行分发| InventoryDec[库存决策Agent]
-    UserProfile --> Aggregator[结果聚合器]
-    ProductRec --> Aggregator
-    MarketCopy --> Aggregator
-    InventoryDec --> Aggregator
-    Aggregator --> ABTest[A/B测试引擎]
-    ABTest --> Response[个性化响应]
-    
-    UserProfile --> FeatureStore["实时特征库(Redis)"]
-    ProductRec --> VectorDB["向量数据库(Milvus)"]
-    MarketCopy --> LLM["LLM(MiniMax M2.7)"]
-    InventoryDec --> WMS["库存系统(MySQL)"]
-```
+### P1：测试
 
-### 2.2 四大Agent详细设计
+- 增加 Controller 参数校验测试。
+- 增加 Supervisor 编排顺序和降级测试。
+- 增加稳定分桶边界测试。
+- 增加文案合规与异常模型输出测试。
 
-**用户画像Agent**
-- 实时特征提取：浏览/点击/购买/收藏行为 -> Redis Feature Store
-- 用户分群：RFM模型 + 实时标签（价格敏感/品类偏好/活跃度）
-- 画像合并：离线标签（T+1批处理） + 在线标签（实时流处理）
-
-**商品推荐Agent**
-- 召回层：协同过滤 + 向量检索（Milvus）+ 热度/新品策略
-- 排序层：LLM重排 + 特征交叉（用户画像 x 商品属性）
-- 多样性控制：类目打散、卖家去重、新品加权
-
-**营销文案Agent**
-- Prompt模板引擎：基于用户画像动态选择模板（新客/老客/高价值）
-- 个性化生成：调用MiniMax M2.7生成文案
-- 合规校验：敏感词过滤 + 广告法合规检查
-
-**库存决策Agent**
-- 实时库存查询：MCP协议同步WMS
-- 库存预警：安全库存阈值 + 补货建议
-- 限购策略：基于库存深度 + 促销热度动态调整
-
-### 2.3 技术亮点
-
-- **实时特征**：Redis Sorted Set存储用户行为序列，滑动窗口计算实时特征
-- **A/B测试引擎**：流量分桶 + 多臂赌博机（MAB）动态调整，支持Agent级别A/B
-- **个性化生成**：用户画像驱动的Prompt工程，不同用户看到不同风格的文案
-
----
-
-## 三、三语言实现方案
-
-### 3.1 Python版（推荐入门，代码量最少）
-
-- **框架**：LangGraph + LangChain
-- **LLM**：MiniMax M2.7（通过OpenAI兼容接口）
-- **存储**：Redis（特征）+ Milvus（向量）+ SQLite（业务数据）
-- **Web**：FastAPI
-- **核心文件结构**：
-  - `agents/user_profile_agent.py` - 用户画像Agent
-  - `agents/product_rec_agent.py` - 商品推荐Agent
-  - `agents/marketing_copy_agent.py` - 营销文案Agent
-  - `agents/inventory_agent.py` - 库存决策Agent
-  - `orchestrator/supervisor.py` - Supervisor编排器
-  - `services/ab_test.py` - A/B测试引擎
-  - `services/feature_store.py` - 实时特征服务
-
-### 3.2 Java版（企业级，Spring生态）
-
-- **框架**：Spring AI Alibaba + Spring Boot 3
-- **LLM**：MiniMax M2.7
-- **存储**：Redis + Milvus + MySQL
-- **核心模块**：
-  - `agent/` - 四个Agent实现（Spring AI Alibaba Agentic API）
-  - `orchestrator/` - Supervisor编排（Tool Calling模式）
-  - `service/` - 业务服务层
-  - `config/` - MCP服务器配置
-
-### 3.3 Go版（高并发，云原生）
-
-- **框架**：LangChainGo + 自研编排层
-- **LLM**：MiniMax M2.7
-- **存储**：Redis + Milvus + PostgreSQL
-- **亮点**：goroutine并行Agent调用，channel聚合结果
-- **核心模块**：
-  - `agent/` - 四个Agent（接口+实现）
-  - `orchestrator/` - 基于goroutine的并行编排
-  - `handler/` - HTTP Handler
-  - `middleware/` - A/B测试中间件
-
----
-
-## 四、面试全套材料
-
-### 4.1 简历项目经验写法
-
-```
-多Agent电商推荐与营销系统 | 独立项目 | 2026.01-2026.03
-- 设计并实现基于Supervisor模式的多Agent协同架构，含用户画像、商品推荐、
-  营销文案、库存决策4个专业Agent，采用并行分发+聚合的编排模式
-- 基于Redis实现实时用户特征工程（RFM模型+行为序列），特征更新延迟<100ms
-- 集成MiniMax M2.7实现个性化营销文案生成，基于用户画像动态切换Prompt模板
-- 设计流量分桶A/B测试引擎，支持Agent级别策略对比，推荐CTR提升15%
-- 技术栈：Python/LangGraph | Java/Spring AI Alibaba | Go/LangChainGo
-```
-
-### 4.2 STAR法面试话术
-
-**S（Situation）**：在电商场景中，传统推荐系统存在推荐单一、营销文案千篇一律、库存与推荐脱节等问题
-
-**T（Task）**：设计一个多Agent协同系统，让各专业Agent并行处理并聚合结果，实现从用户理解到个性化推荐到文案生成的全链路智能化
-
-**A（Action）**：
-- 采用Supervisor模式，将任务并行分发给4个专业Agent
-- 用户画像Agent：基于Redis实现实时特征，RFM模型+行为序列
-- 商品推荐Agent：协同过滤+向量检索召回，LLM重排
-- 营销文案Agent：用户画像驱动的Prompt模板+MiniMax生成
-- 库存决策Agent：MCP协议同步WMS，安全库存预警
-- A/B测试引擎：流量分桶+MAB算法动态调优
-
-**R（Result）**：
-- 推荐CTR提升15%，文案点击率提升23%
-- 系统延迟P99 < 2s（4Agent并行）
-- 库存异常预警准确率95%+
-
-### 4.3 八股文必备知识点
-
-**Q1: 为什么选择Multi-Agent而不是单Agent？**
-- 上下文隔离：每个Agent专注自己领域，避免上下文污染
-- 工具过载：单Agent管理几十个工具时准确率下降
-- 并行加速：4个Agent可以并行执行，延迟约等于最慢的Agent
-- 独立演进：各Agent可独立升级、A/B测试
-
-**Q2: Supervisor模式 vs Handoffs模式？**
-- Supervisor：集中控制，适合流程明确的场景，本项目采用
-- Handoffs：去中心化，Agent间直接传递控制权，适合对话场景
-
-**Q3: 如何保证Agent调用的稳定性？**
-- 重试机制：指数退避 + 最大重试次数
-- 超时控制：每个Agent设置独立超时
-- 降级策略：Agent失败时返回默认结果
-- 熔断器：连续失败时自动熔断
-
-**Q4: 实时特征怎么做的？**
-- Redis Sorted Set存储用户行为序列（score=时间戳）
-- 滑动窗口：最近1h/24h/7d的点击/购买统计
-- 离线+在线合并：T+1批处理标签 + 实时流式标签
-
-**Q5: A/B测试怎么设计？**
-- 流量分桶：用户ID哈希取模分桶
-- 实验层：支持Agent级别、模型级别、Prompt级别实验
-- 指标收集：CTR/CVR/GMV/停留时长
-- MAB算法：Thompson Sampling动态分配流量
-
-**Q6: ReAct模式详解？**
-- Thought -> Action -> Observation 循环
-- 与纯CoT区别：ReAct能与外部工具交互，用真实数据修正推理
-- 本项目中：每个Agent内部用ReAct与工具交互
-
-**Q7: 记忆系统如何设计？**
-- 短期记忆：当前会话上下文（LangGraph State）
-- 长期记忆：向量数据库存储历史画像+推荐反馈
-- 工作记忆：Redis缓存当前推荐session的中间结果
-
-**Q8: 如何处理Agent间的决策冲突？**
-- 分层仲裁：Supervisor根据优先级决策
-- 库存优先原则：推荐Agent结果需经过库存Agent校验
-- 置信度加权：各Agent结果附带置信度分数，聚合时加权
-
----
-
-## 五、项目目录结构
-
-```
-multi-agent-ecommerce/
-├── README.md                 # 项目介绍 + 快速开始
-├── docs/
-│   ├── architecture.md       # 架构设计文档
-│   ├── interview-guide.md    # 面试指南（STAR法+八股文）
-│   ├── resume-template.md    # 简历模板
-│   └── ab-testing.md         # A/B测试设计文档
-├── python/                   # Python实现
-│   ├── requirements.txt
-│   ├── main.py
-│   ├── agents/
-│   ├── orchestrator/
-│   ├── services/
-│   └── tests/
-├── java/                     # Java实现
-│   ├── pom.xml
-│   ├── src/main/java/
-│   └── src/test/java/
-├── go/                       # Go实现
-│   ├── go.mod
-│   ├── cmd/
-│   ├── agent/
-│   ├── orchestrator/
-│   └── handler/
-└── docker-compose.yml        # 一键启动（Redis+Milvus+MySQL）
-```
-
----
-
-## 六、实施计划
-
-分阶段实施，每个阶段都可以独立展示：
-
-**Phase 1 - 核心骨架（Python版）**
-- Supervisor + 4 Agent基础框架
-- LangGraph状态图编排
-- MiniMax M2.7接入
-- 基本的并行调用 + 结果聚合
-
-**Phase 2 - 特征与存储**
-- Redis实时特征工程
-- Milvus向量检索
-- MySQL业务数据
-
-**Phase 3 - A/B测试与监控**
-- 流量分桶引擎
-- MAB动态调优
-- Agent调用监控面板
-
-**Phase 4 - Java版实现**
-- Spring AI Alibaba重构
-- Spring Boot 3 + WebFlux
-
-**Phase 5 - Go版实现**
-- LangChainGo + goroutine并行
-- 高并发优化
-
-**Phase 6 - 文档与面试材料**
-- 详细代码讲解文档
-- 面试八股文合集
-- 简历模板
-- STAR法话术
-
-**Phase 7 - 上传GitHub**
-- README完善
-- CI/CD配置
-- Docker一键部署
+详细验收条件见 [优化 PRD](prd.md)。
